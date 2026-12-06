@@ -113,6 +113,20 @@ def daisy(d, cx, cy, r=16):
     ellipse(d, cx, cy, r * 0.45, r * 0.45, fill=(250, 200, 80))
 
 
+def butterfly(d, bx, by, scale, top_col, bot_col):
+    """A small butterfly with two wing pairs and antennae."""
+    r = 22 * scale
+    ellipse(d, bx - r, by - 6 * scale, r, 14 * scale, fill=top_col)
+    ellipse(d, bx + r, by - 6 * scale, r, 14 * scale, fill=top_col)
+    ellipse(d, bx - r * 0.8, by + 14 * scale, 15 * scale, 11 * scale, fill=bot_col)
+    ellipse(d, bx + r * 0.8, by + 14 * scale, 15 * scale, 11 * scale, fill=bot_col)
+    ellipse(d, bx, by, 5 * scale, 14 * scale, fill=DARK)
+    arc(d, (bx - 12 * scale, by - 30 * scale, bx, by - 10 * scale),
+        180, 300, fill=DARK, width=s(3))
+    arc(d, (bx, by - 30 * scale, bx + 12 * scale, by - 10 * scale),
+        240, 360, fill=DARK, width=s(3))
+
+
 def build():
     img = Image.new("RGB", (s(W), s(H)))
     vgrad(img, SKY_T, SKY_B)
@@ -253,15 +267,9 @@ def build():
     arc(d, (478, 540, 512, 576), 0, 180, fill=DARK, width=s(4))
     arc(d, (512, 540, 546, 576), 0, 180, fill=DARK, width=s(4))
 
-    # ---------------- butterfly by the puppy's nose
-    bx, by = 726, 392
-    ellipse(d, bx - 24, by - 6, 22, 14, fill=(255, 180, 90, 235))
-    ellipse(d, bx + 24, by - 6, 22, 14, fill=(255, 180, 90, 235))
-    ellipse(d, bx - 18, by + 14, 15, 11, fill=(255, 205, 130, 235))
-    ellipse(d, bx + 18, by + 14, 15, 11, fill=(255, 205, 130, 235))
-    ellipse(d, bx, by, 5, 14, fill=DARK)
-    arc(d, (bx - 12, by - 30, bx, by - 10), 180, 300, fill=DARK, width=s(3))
-    arc(d, (bx, by - 30, bx + 12, by - 10), 240, 360, fill=DARK, width=s(3))
+    # ---------------- butterflies: one by the puppy's nose, one balancing left
+    butterfly(d, 726, 392, 1.0, (255, 180, 90, 235), (255, 205, 130, 235))
+    butterfly(d, 296, 330, 0.7, (180, 150, 235, 235), (205, 180, 245, 235))
 
     return img.resize((W, H), Image.LANCZOS)
 
