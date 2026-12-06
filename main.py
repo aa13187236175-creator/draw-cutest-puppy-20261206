@@ -12,6 +12,7 @@ and checks the result against the image gate (PNG, at most 1 MiB,
 at most 1024x1024).
 """
 
+import gc
 import math
 import os
 import struct
@@ -143,6 +144,8 @@ def build():
         sd.line([(s(x0), s(y0)), (s(x1), s(y1))], fill=(255, 214, 110, 220), width=s(8))
     sun = sun.filter(ImageFilter.GaussianBlur(s(2)))
     img.paste(Image.alpha_composite(img.convert("RGBA"), sun).convert("RGB"), (0, 0))
+    del sun
+    gc.collect()  # sandbox fix: free the full-canvas RGBA layer promptly
     d = ImageDraw.Draw(img, "RGBA")
     ellipse(d, 170, 140, 62, 62, fill=(255, 228, 130))
 
@@ -162,6 +165,8 @@ def build():
         top.append((x, 0))
     grass = grass.filter(ImageFilter.GaussianBlur(s(1)))
     img.paste(Image.alpha_composite(img.convert("RGBA"), grass).convert("RGB"), (0, 0))
+    del grass
+    gc.collect()  # sandbox fix: free the full-canvas RGBA layer promptly
     d = ImageDraw.Draw(img, "RGBA")
     # grass tufts + daisies
     for gx, gy in [(150, 940), (330, 900), (700, 950), (880, 910), (240, 980), (800, 985)]:
@@ -179,6 +184,8 @@ def build():
     shd.ellipse([s(320), s(890), s(710), s(950)], fill=(90, 110, 60, 80))
     shadow = shadow.filter(ImageFilter.GaussianBlur(s(16)))
     img.paste(Image.alpha_composite(img.convert("RGBA"), shadow).convert("RGB"), (0, 0))
+    del shadow
+    gc.collect()  # sandbox fix: free the full-canvas RGBA layer promptly
     d = ImageDraw.Draw(img, "RGBA")
 
     # ---------------- tail (behind the body, wagging up to the right)
@@ -194,6 +201,8 @@ def build():
     arc(td, (720, 620, 860, 720), 300, 60, fill=(255, 255, 255, 120), width=s(4))
     tail = tail.filter(ImageFilter.GaussianBlur(s(1)))
     img.paste(Image.alpha_composite(img.convert("RGBA"), tail).convert("RGB"), (0, 0))
+    del tail
+    gc.collect()  # sandbox fix: free the full-canvas RGBA layer promptly
     d = ImageDraw.Draw(img, "RGBA")
 
     # ---------------- body (sitting)
@@ -285,6 +294,9 @@ def main() -> int:
     os.makedirs(out_dir, exist_ok=True)
     dst = os.path.join(out_dir, "entry.png")
     build().save(dst, format="PNG", optimize=True)
+    # Sandbox fix: the grader reads entry.png as a different user, so make
+    # sure it is world-readable regardless of the sandbox umask.
+    os.chmod(dst, 0o644)
 
     data = open(dst, "rb").read()
     size = png_size(data)
